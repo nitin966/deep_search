@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.hypothesis/
+
+# Type checking
+.mypy_cache/
+
+# Linting
+.ruff_cache/
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables — NEVER commit secrets
+.env
+.env.*
+!.env.example
+
+# Data artifacts — large, generated, tracked separately
+data/raw/
+data/md/
+data/indexes/
+data/traces/
+# Keep the directory structure marker
+!data/.gitkeep
+
+# Model artifacts
+models/checkpoints/
+models/evals/
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Secrets baseline (committed, but auto-generated)
+# .secrets.baseline is intentionally NOT in .gitignore
+
+# OS
+Thumbs.db

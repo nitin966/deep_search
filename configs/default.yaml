@@ -1,0 +1,88 @@
+# Default configuration for all OpenResearcher components.
+# Override specific keys in component-specific configs or experiment configs.
+# All values here can be overridden by environment variables prefixed with DEEP_SEARCH_.
+
+seed: 42
+log_level: INFO
+data_dir: ./data
+models_dir: ./models
+
+crawler:
+  max_pages: 100000
+  max_depth: 3
+  delay_seconds: 1.0
+  max_concurrent_requests_per_domain: 2
+  user_agent: "OpenResearcher/0.1 (+https://github.com/nitin966/deep_search)"
+  allowed_domains: []          # empty = no domain restriction
+  blocked_patterns: []         # URL patterns to skip (regex)
+  respect_robots_txt: true     # MUST remain true in production
+  resume: true                 # resume interrupted crawls from frontier state
+
+ingestion:
+  target_languages: ["en"]
+  min_content_bytes: 500
+  max_content_bytes: 5_000_000
+  minhash_num_perm: 128        # permutations for MinHash LSH deduplication
+  minhash_threshold: 0.85      # Jaccard similarity threshold for near-duplicates
+
+markdown:
+  primary_extractor: trafilatura
+  fallback_extractor: readability
+  unicode_normalization: NFC
+  include_tables: true
+  include_code_blocks: true
+
+keyword_index:
+  tokenizer: whitespace_punct  # whitespace + punctuation split
+  lowercase: true
+  remove_stopwords: false       # keep stopwords for BM25 (BM25 handles IDF)
+  field_weights:
+    title: 3
+    headings: 2
+    body: 1
+  index_dir: ./data/indexes/bm25
+
+vector_index:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  chunk_size: 512              # tokens per chunk
+  chunk_stride: 128            # overlap between consecutive chunks
+  batch_size: 64               # embedding batch size
+  faiss_index_type: flat       # "flat" for <1M chunks, "ivf" for larger
+  ivf_nlist: 100               # number of IVF cells (only used if faiss_index_type=ivf)
+  index_dir: ./data/indexes/vector
+
+hybrid_retriever:
+  top_k: 20                    # candidates per index before RRF
+  rrf_k: 60                    # RRF constant
+  final_top_k: 10              # results returned after RRF fusion
+
+modeling:
+  base_model: mistralai/Mistral-7B-v0.1
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  learning_rate: 2.0e-5
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  max_seq_len: 4096
+  num_epochs: 3
+  warmup_ratio: 0.05
+  checkpoint_dir: ./models/checkpoints
+  eval_steps: 100
+  save_steps: 500
+
+model_server:
+  host: 127.0.0.1
+  port: 8000
+  tensor_parallel_size: 1
+
+agent:
+  budget:
+    max_steps: 20
+    max_tokens: 100000
+    max_latency_seconds: 120.0
+    max_cost_usd: 1.0
+  score_threshold: 0.7         # minimum NodeScore.composite to consider a node for synthesis
+  acceptance_threshold: 0.8    # minimum score to accept the final answer
+  max_branches: 5              # maximum parallel hypothesis branches
+  trace_dir: ./data/traces
